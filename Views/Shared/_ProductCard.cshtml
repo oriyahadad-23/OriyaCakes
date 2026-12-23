@@ -1,0 +1,87 @@
+@* רכיב תצוגה רב-פעמי לכרטיסיית מוצר אחת (בשימוש בדף הבית, בקטלוג ובמוצרים דומים למניעת כפילות קוד) *@
+@model OriyaCakes.ViewModels.ProductCardViewModel
+
+<article class="oc-product-card">
+    <a class="oc-product-art oc-product-link" asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" aria-label="לפרטי @Model.Name">
+        @if (Model.HasActiveDiscount)
+        {
+            <span class="oc-badge-sale">מבצע</span>
+        }
+        @if (Model.Image != null)
+        {
+            <img src="@Url.Content(Model.Image)" alt="@Model.Name" loading="lazy" />
+        }
+        else
+        {
+            <span class="oc-category-mark" aria-hidden="true">OC</span>
+        }
+    </a>
+    <div class="oc-product-copy">
+        <span class="oc-product-category">@Model.CategoryName</span>
+        <h3>
+            <a class="oc-product-title-link" asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        </h3>
+
+        @if (Model.IsDairy || Model.IsPareve || Model.IsGlutenFree)
+        {
+            <div class="oc-tags">
+                @if (Model.IsDairy)
+                {
+                    <span class="oc-tag">חלבי</span>
+                }
+                else if (Model.IsPareve)
+                {
+                    <span class="oc-tag">פרווה</span>
+                }
+                @if (Model.IsGlutenFree)
+                {
+                    <span class="oc-tag oc-tag-gf">ללא גלוטן</span>
+                }
+            </div>
+        }
+
+        <div class="oc-product-meta">
+            <div class="oc-price-wrap">
+                @if (Model.HasActiveDiscount)
+                {
+                    <del class="oc-price-old">@Model.Price.ToString("N2") ₪</del>
+                    <strong class="oc-price oc-price-sale">@Model.EffectivePrice.ToString("N2") ₪</strong>
+                }
+                else
+                {
+                    <strong class="oc-price">@Model.Price.ToString("N2") ₪</strong>
+                }
+            </div>
+            <span class="oc-stock @(Model.StockQuantity > 0 ? "oc-stock-yes" : "oc-stock-no")">
+                @(Model.StockQuantity > 0 ? "זמין להזמנה" : "אזל מהמלאי")
+            </span>
+        </div>
+
+        <div class="oc-product-actions">
+            @if (Model.StockQuantity > 0)
+            {
+                <div class="oc-card-buy-row">
+                    <form asp-area="" asp-controller="Cart" asp-action="Add" method="post" class="oc-inline-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="quantity" value="1" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button type="submit" class="oc-button oc-button-sm">הוספה לסל</button>
+                    </form>
+                    <a class="oc-button oc-button-outline oc-button-sm"
+                       asp-area="" asp-controller="Orders" asp-action="Checkout"
+                       asp-route-productId="@Model.Id" asp-route-quantity="1">
+                        קנה עכשיו
+                    </a>
+                </div>
+            }
+            else
+            {
+                <span class="oc-out-btn">אזל מהמלאי</span>
+            }
+            <a class="oc-card-details-link" asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+                פרטי המוצר ←
+            </a>
+        </div>
+    </div>
+</article>

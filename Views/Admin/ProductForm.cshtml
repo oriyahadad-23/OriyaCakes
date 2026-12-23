@@ -1,0 +1,149 @@
+@* טופס משותף להוספה ועריכה של מוצר כולל תמונה, מפרט מובנה (חלבי/פרווה וללא גלוטן) והגדרת מבצע עד 7 ימים *@
+@model OriyaCakes.ViewModels.AdminProductFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? $"עריכת מוצר - {Model.Name}" : "הוספת מוצר חדש";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · PRODUCT EDITOR</span>
+            <h1>@(isEdit ? $"עריכת מוצר: {Model.Name}" : "הוספת מוצר חדש")</h1>
+        </div>
+        <a class="oc-text-link" asp-controller="Admin" asp-action="Index">חזרה לניהול מוצרים ←</a>
+    </section>
+
+    <partial name="_AdminNav" />
+
+    <form asp-controller="Admin" asp-action="@(isEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data" class="oc-form-card">
+        @Html.AntiForgeryToken()
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div asp-validation-summary="ModelOnly" class="oc-alert oc-alert-error" role="alert"></div>
+
+        <div class="oc-admin-form-grid">
+            <div class="oc-field">
+                <label asp-for="Name" class="form-label">שם המוצר</label>
+                <input asp-for="Name" class="form-control" placeholder="לדוגמה: עוגת מוס פיסטוק ושוקולד לבן" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="CategoryId" class="form-label">קטגוריה</label>
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                    <option value="">בחרי קטגוריה...</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="Price" class="form-label">מחיר רגיל (₪)</label>
+                <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="StockQuantity" class="form-label">כמות במלאי</label>
+                <input asp-for="StockQuantity" type="number" min="0" class="form-control" />
+                <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="oc-field">
+            <label asp-for="Description" class="form-label">תיאור המוצר</label>
+            <textarea asp-for="Description" rows="3" class="form-control" placeholder="תיאור עשיר של המוצר..."></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="oc-sim-box">
+            <h3>תמונת מוצר</h3>
+            <div class="oc-admin-form-grid">
+                <div class="oc-field">
+                    <label asp-for="ImageFile" class="form-label">העלאת קובץ תמונה מהמחשב (PNG / JPG / WEBP)</label>
+                    <input asp-for="ImageFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+                    <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                </div>
+                <div class="oc-field">
+                    <label asp-for="Image" class="form-label">או נתיב תמונה קיים תחת wwwroot/images</label>
+                    <input asp-for="Image" class="form-control" placeholder="images/products/decorated/cake1.png" />
+                    <span asp-validation-for="Image" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="oc-sim-box">
+            <h3>מפרט מובנה (עבור סינון הקטלוג ועוזר ה-AI)</h3>
+            <div class="oc-filter-checks">
+                <label class="oc-check">
+                    <input type="radio" asp-for="IsDairy" value="true" class="form-check-input" />
+                    <span>חלבי</span>
+                </label>
+                <label class="oc-check">
+                    <input type="radio" asp-for="IsDairy" value="false" class="form-check-input" />
+                    <span>פרווה</span>
+                </label>
+                <label class="oc-check">
+                    <input asp-for="IsGlutenFree" class="form-check-input" />
+                    <span>ללא גלוטן</span>
+                </label>
+                <label class="oc-check">
+                    <input asp-for="IsHidden" class="form-check-input" />
+                    <span>הסתר זמנית מהקטלוג</span>
+                </label>
+            </div>
+            <div class="oc-field mt-2">
+                <label asp-for="AdditionalSpecifications" class="form-label">פרטי מפרט נוספים (שורה לכל פרט, למשל גודל וכמות סועדים)</label>
+                <textarea asp-for="AdditionalSpecifications" rows="4" class="form-control" placeholder="גודל / תכולה: קוטר 20 ס&quot;מ&#10;מתאים ל: כ-12–14 סועדים"></textarea>
+                <span asp-validation-for="AdditionalSpecifications" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="oc-sim-box">
+            <div class="oc-order-card-head">
+                <h3>מבצע / הנחה זמנית (עד 7 ימים לכל היותר)</h3>
+                <button type="button" class="oc-button oc-button-outline oc-button-xs" onclick="clearDiscountFields()">ניקוי מבצע</button>
+            </div>
+            <p class="oc-helper-note">כדי להפעיל מבצע יש למלא את כל 3 השדות יחד. בזמן שהמבצע פעיל יוצגו המחיר המקורי המחוק והמחיר המוזל.</p>
+            <div class="oc-admin-form-grid">
+                <div class="oc-field">
+                    <label asp-for="DiscountPrice" class="form-label">מחיר מבצע (₪)</label>
+                    <input asp-for="DiscountPrice" type="number" step="0.01" min="0.01" class="form-control" />
+                    <span asp-validation-for="DiscountPrice" class="text-danger small"></span>
+                </div>
+                <div class="oc-field">
+                    <label asp-for="DiscountStartDate" class="form-label">תחילת מבצע</label>
+                    <input asp-for="DiscountStartDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="DiscountStartDate" class="text-danger small"></span>
+                </div>
+                <div class="oc-field">
+                    <label asp-for="DiscountEndDate" class="form-label">סיום מבצע</label>
+                    <input asp-for="DiscountEndDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="DiscountEndDate" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="oc-filter-actions">
+            <button type="submit" class="oc-button">@(isEdit ? "שמירת שינויים" : "שמירת מוצר חדש")</button>
+            <a asp-controller="Admin" asp-action="Index" class="oc-button oc-button-outline">ביטול</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function clearDiscountFields() {
+            var p = document.getElementById('DiscountPrice');
+            var s = document.getElementById('DiscountStartDate');
+            var e = document.getElementById('DiscountEndDate');
+            if (p) p.value = '';
+            if (s) s.value = '';
+            if (e) e.value = '';
+        }
+    </script>
+}

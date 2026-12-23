@@ -1,0 +1,15 @@
+@* תפריט ניווט פנימי רב-פעמי לכל דפי פאנל הניהול של המנהלת *@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+}
+
+<nav class="oc-admin-nav" aria-label="ניווט פאנל ניהול">
+    <a class="oc-pill @(currentAction is "Index" or "Create" or "Edit" ? "is-active" : "")"
+       asp-controller="Admin" asp-action="Index">ניהול מוצרים</a>
+    <a class="oc-pill @(currentAction == "Categories" ? "is-active" : "")"
+       asp-controller="Admin" asp-action="Categories">ניהול קטגוריות</a>
+    <a class="oc-pill @(currentAction is "Orders" or "OrderDetails" ? "is-active" : "")"
+       asp-controller="Admin" asp-action="Orders">הזמנות</a>
+    <a class="oc-pill @(currentAction == "Customers" ? "is-active" : "")"
+       asp-controller="Admin" asp-action="Customers">לקוחות רשומים</a>
+</nav>

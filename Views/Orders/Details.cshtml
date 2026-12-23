@@ -1,0 +1,81 @@
+@* דף פרטי הזמנה בודדת המציג את סטטוס ההזמנה, פרטי המשלוח והמוצרים שנרכשו כ-Snapshot *@
+@model OriyaCakes.ViewModels.OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"הזמנה #{Model.Id}";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORDER DETAILS</span>
+            <h1>הזמנה #@Model.Id</h1>
+        </div>
+        <a class="oc-text-link" asp-controller="Orders" asp-action="MyOrders">לכל ההזמנות שלי ←</a>
+    </section>
+
+    <div class="oc-checkout-layout">
+        <div class="oc-form-card">
+            <div class="oc-order-card-head">
+                <div>
+                    <span class="oc-product-category">תאריך הזמנה: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                    <h2>פריטים בהזמנה</h2>
+                </div>
+                <span class="oc-status-pill">@OriyaCakes.ViewModels.ProductCatalogHelper.GetOrderStatusLabel(Model.Status)</span>
+            </div>
+
+            <div class="oc-checkout-items">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="oc-checkout-item">
+                        <div>
+                            <strong>@item.ProductNameSnapshot</strong>
+                            <div class="oc-helper-note">
+                                כמות: @item.Quantity × @item.FinalUnitPriceSnapshot.ToString("N2") ₪
+                                @if (item.DiscountPerUnitSnapshot > 0)
+                                {
+                                    <span>(מחיר מקורי: @item.UnitPriceSnapshot.ToString("N2") ₪, הנחה ליח': @item.DiscountPerUnitSnapshot.ToString("N2") ₪)</span>
+                                }
+                            </div>
+                        </div>
+                        <strong>@item.LineTotal.ToString("N2") ₪</strong>
+                    </div>
+                }
+            </div>
+
+            <div class="oc-details-block">
+                <h3>פרטי משלוח ומקבל</h3>
+                <p><strong>שם:</strong> @Model.CustomerName</p>
+                <p><strong>טלפון:</strong> @Model.CustomerPhone</p>
+                <p><strong>כתובת / איסוף:</strong> @Model.ShippingAddress</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <p><strong>הערות:</strong> @Model.Notes</p>
+                }
+            </div>
+        </div>
+
+        <aside class="oc-summary-card">
+            <h2>סיכום תשלום</h2>
+            <div class="oc-summary-row">
+                <span>סטטוס תשלום</span>
+                <span>@OriyaCakes.ViewModels.ProductCatalogHelper.GetPaymentStatusLabel(Model.PaymentStatus)</span>
+            </div>
+            <div class="oc-summary-row">
+                <span>סכום ביניים</span>
+                <span>@Model.SubtotalAmount.ToString("N2") ₪</span>
+            </div>
+            @if (Model.DiscountAmount > 0)
+            {
+                <div class="oc-summary-row oc-summary-discount">
+                    <span>סה"כ הנחות</span>
+                    <span>-@Model.DiscountAmount.ToString("N2") ₪</span>
+                </div>
+            }
+            <div class="oc-summary-total">
+                <span>סה"כ שולם</span>
+                <strong>@Model.TotalAmount.ToString("N2") ₪</strong>
+            </div>
+            <a class="oc-button oc-button-outline w-100" asp-controller="Products" asp-action="Index">חזרה לקטלוג ←</a>
+        </aside>
+    </div>
+</div>

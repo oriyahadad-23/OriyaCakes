@@ -1,0 +1,41 @@
+@* דף לקוחות רשומים למנהלת המציג כל משתמש, כמות ההזמנות שלו, סך ההזמנות וקישור להיסטוריית ההזמנות שלו *@
+@model List<OriyaCakes.ViewModels.AdminCustomerRowViewModel>
+@{
+    ViewData["Title"] = "לקוחות רשומים";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · CUSTOMERS</span>
+            <h1>לקוחות רשומים והיסטוריית הזמנות</h1>
+        </div>
+        <p class="oc-count">@Model.Count משתמשים רשומים</p>
+    </section>
+
+    <partial name="_AdminNav" />
+
+    <div class="oc-admin-list">
+        @foreach (var customer in Model)
+        {
+            <article class="oc-admin-cat-row">
+                <div>
+                    <span class="oc-tag">@customer.RolesDisplay</span>
+                    <h2>@customer.Email</h2>
+                    <p class="oc-helper-note">
+                        @customer.OrdersCount הזמנות מוצלחות · סה"כ רכישות: @customer.TotalSpent.ToString("N2") ₪
+                        @if (customer.LastOrderDate.HasValue)
+                        {
+                            <span>· הזמנה אחרונה: @customer.LastOrderDate.Value.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                        }
+                    </p>
+                </div>
+
+                <a class="oc-button oc-button-outline oc-button-sm"
+                   asp-controller="Admin" asp-action="Orders" asp-route-userId="@customer.UserId">
+                    היסטוריית הזמנות ←
+                </a>
+            </article>
+        }
+    </div>
+</div>

@@ -1,0 +1,157 @@
+@* דף פרטי מוצר מלא הכולל תיאור, מפרט מובנה, זמינות במלאי ומחיר מבצע פעיל *@
+@model OriyaCakes.ViewModels.ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<div class="oc-details-page">
+    <nav class="oc-breadcrumb" aria-label="פירורי לחם">
+        <a asp-controller="Home" asp-action="Index">דף הבית</a>
+        <span aria-hidden="true">/</span>
+        <a asp-controller="Products" asp-action="Index">קטלוג מוצרים</a>
+        <span aria-hidden="true">/</span>
+        <a asp-controller="Products" asp-action="Index" asp-route-CategoryId="@Model.Product.CategoryId">@Model.Product.CategoryName</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@Model.Product.Name</span>
+    </nav>
+
+    <section class="oc-details-card">
+        <div class="oc-details-media">
+            @if (Model.Product.HasActiveDiscount)
+            {
+                <span class="oc-badge-sale">מבצע פעיל</span>
+            }
+            @if (Model.Product.Image != null)
+            {
+                <img src="@Url.Content(Model.Product.Image)" alt="@Model.Product.Name" />
+            }
+            else
+            {
+                <span class="oc-category-mark" aria-hidden="true">OC</span>
+            }
+        </div>
+
+        <div class="oc-details-info">
+            <span class="oc-product-category">@Model.Product.CategoryName</span>
+            <h1>@Model.Product.Name</h1>
+
+            @if (Model.Product.IsDairy || Model.Product.IsPareve || Model.Product.IsGlutenFree)
+            {
+                <div class="oc-tags">
+                    @if (Model.Product.IsDairy)
+                    {
+                        <span class="oc-tag">חלבי</span>
+                    }
+                    else if (Model.Product.IsPareve)
+                    {
+                        <span class="oc-tag">פרווה</span>
+                    }
+                    @if (Model.Product.IsGlutenFree)
+                    {
+                        <span class="oc-tag oc-tag-gf">ללא גלוטן</span>
+                    }
+                </div>
+            }
+
+            <div class="oc-details-pricing">
+                @if (Model.Product.HasActiveDiscount)
+                {
+                    <del class="oc-price-old">@Model.Product.Price.ToString("N2") ₪</del>
+                    <strong class="oc-price oc-price-sale oc-price-lg">@Model.Product.EffectivePrice.ToString("N2") ₪</strong>
+                    @if (Model.Product.DiscountEndDate.HasValue)
+                    {
+                        <span class="oc-sale-until">בתוקף עד @Model.Product.DiscountEndDate.Value.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                    }
+                }
+                else
+                {
+                    <strong class="oc-price oc-price-lg">@Model.Product.Price.ToString("N2") ₪</strong>
+                }
+            </div>
+
+            <div class="oc-details-stock">
+                @if (Model.Product.StockQuantity > 0)
+                {
+                    <span class="oc-stock oc-stock-yes">זמין להזמנה · @Model.Product.StockQuantity יחידות במלאי</span>
+                }
+                else
+                {
+                    <span class="oc-stock oc-stock-no">אזל מהמלאי · לא ניתן לרכישה כרגע</span>
+                }
+            </div>
+
+            <div class="oc-details-block">
+                <h2>תיאור המוצר</h2>
+                <p>@Model.Product.Description</p>
+            </div>
+
+            <div class="oc-details-block">
+                <h2>מפרט</h2>
+                @if (Model.SpecificationLines.Count > 0)
+                {
+                    <ul class="oc-spec-list">
+                        @foreach (var line in Model.SpecificationLines)
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>אין מפרט נוסף זמין למוצר זה.</p>
+                }
+            </div>
+
+            <div class="oc-details-actions">
+                @if (Model.Product.StockQuantity > 0)
+                {
+                    <div class="oc-details-buy-box">
+                        <div class="oc-details-qty-row">
+                            <label for="detailsQty" class="form-label mb-0">כמות:</label>
+                            <input id="detailsQty" type="number" min="1" max="@Model.Product.StockQuantity" value="1"
+                                   class="form-control oc-qty-input"
+                                   oninput="document.getElementById('addCartQty').value=this.value;document.getElementById('buyNowQty').value=this.value;" />
+                        </div>
+                        <div class="oc-details-btn-row">
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="oc-inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@Model.Product.Id" />
+                                <input id="addCartQty" type="hidden" name="quantity" value="1" />
+                                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                <button type="submit" class="oc-button w-100">הוספה לסל</button>
+                            </form>
+                            <form asp-controller="Orders" asp-action="Checkout" method="get" class="oc-inline-form">
+                                <input type="hidden" name="productId" value="@Model.Product.Id" />
+                                <input id="buyNowQty" type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="oc-button oc-button-outline w-100">קנה עכשיו ←</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="oc-inline-error">מוצר זה אזל מהמלאי ואינו זמין לרכישה כרגע.</p>
+                }
+                <a class="oc-text-link mb-0" asp-controller="Products" asp-action="Index">חזרה לקטלוג ←</a>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.RelatedProducts.Count > 0)
+    {
+        <section class="oc-section oc-related" aria-labelledby="related-title">
+            <div class="oc-section-head">
+                <div>
+                    <span class="oc-eyebrow" lang="en" dir="ltr">YOU MAY ALSO LIKE</span>
+                    <h2 id="related-title">עוד מאותה קולקציה</h2>
+                </div>
+            </div>
+            <div class="oc-product-grid">
+                @foreach (var related in Model.RelatedProducts)
+                {
+                    <partial name="_ProductCard" model="related" />
+                }
+            </div>
+        </section>
+    }
+</div>

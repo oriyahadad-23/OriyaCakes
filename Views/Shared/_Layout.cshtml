@@ -1,0 +1,115 @@
+﻿@inject OriyaCakes.Services.CartService CartService
+@{
+    var cartCount = await CartService.GetCartItemCountAsync(User);
+}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - OriyaCakes</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/OriyaCakes.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="shop-shell">
+    <a href="#main-content" class="oc-skip">דילוג לתוכן</a>
+    <header class="oc-header">
+        <div class="oc-topbar">עוגות וקינוחים בעבודת יד · לכל רגע מתוק</div>
+        <nav class="navbar navbar-expand-lg navbar-light shop-navbar" aria-label="ניווט ראשי">
+            <div class="container oc-nav-inner">
+                <a class="navbar-brand shop-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="אוריהקייקס - דף הבית">
+                    <img src="~/images/logo.png" alt="Oriya Cakes" width="84" height="84" />
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="פתיחת תפריט">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div id="mainNavbar" class="collapse navbar-collapse oc-nav-collapse">
+                    <ul class="navbar-nav oc-main-links">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">דף הבית</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">קטלוג מוצרים</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index" asp-route-OnSaleOnly="true">מבצעים</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="collections">הקולקציות שלנו</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link oc-cart-nav" asp-area="" asp-controller="Cart" asp-action="Index">
+                                סל קניות
+                                @if (cartCount > 0)
+                                {
+                                    <span class="oc-cart-badge">@cartCount</span>
+                                }
+                            </a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Orders" asp-action="MyOrders">ההזמנות שלי</a></li>
+                        }
+                        @if (User.IsInRole("Administrator"))
+                        {
+                            <li class="nav-item"><a class="nav-link oc-admin-nav-link" asp-area="" asp-controller="Admin" asp-action="Index">ניהול חנות</a></li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main id="main-content" role="main" class="shop-main container">
+        @if (TempData["SuccessMessage"] is string successMsg)
+        {
+            <div class="oc-alert oc-alert-success" role="status">@successMsg</div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMsg)
+        {
+            <div class="oc-alert oc-alert-error" role="alert">@errorMsg</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="shop-footer">
+        <div class="container oc-footer-inner">
+            <div><strong lang="en" dir="ltr" class="oc-footer-brand">ORIYA CAKES</strong><p>רגעים מתוקים בעבודת יד.</p></div>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">מדיניות פרטיות</a>
+            <small>© @DateTime.Now.Year OriyaCakes</small>
+        </div>
+    </footer>
+
+    <div class="oc-ai-widget" id="ocAiWidget">
+        <button type="button" class="oc-ai-fab" id="ocAiToggle" aria-controls="ocAiPanel" aria-expanded="false">
+            <span class="oc-ai-fab-dot" aria-hidden="true">✦</span>
+            <span>עוזרת הקניות AI</span>
+        </button>
+
+        <section class="oc-ai-panel" id="ocAiPanel" aria-label="עוזרת הקניות החכמה של OriyaCakes" hidden>
+            <header class="oc-ai-header">
+                <div>
+                    <span class="oc-ai-eyebrow" lang="en" dir="ltr">ORIYA CAKES · AI ASSISTANT</span>
+                    <h2>עוזרת הקניות המתוקה</h2>
+                </div>
+                <button type="button" class="oc-ai-close" id="ocAiClose" aria-label="סגירת צ'אט">✕</button>
+            </header>
+
+            <div class="oc-ai-messages" id="ocAiMessages" aria-live="polite">
+                <div class="oc-ai-msg oc-ai-msg-bot">
+                    היי! אפשר לשאול אותי על עוגות לפי תקציב, כשרות (חלבי/פרווה), ללא גלוטן, כמות סועדים או השוואה בין מוצרים מהקטלוג.
+                </div>
+            </div>
+
+            <div class="oc-ai-chips" aria-label="שאלות לדוגמה">
+                <button type="button" class="oc-ai-chip" data-ai-prompt="איזו עוגה מעוצבת חלבית יש עד 300 ש״ח?">עוגה חלבית עד 300 ₪</button>
+                <button type="button" class="oc-ai-chip" data-ai-prompt="אילו עוגות ללא גלוטן זמינות במלאי?">ללא גלוטן במלאי</button>
+                <button type="button" class="oc-ai-chip" data-ai-prompt="השווי לי בין מוס טריקולד למוס פיסטוק">השוואת מוסים</button>
+            </div>
+
+            <form id="ocAiForm" class="oc-ai-form" action="@Url.Action("Ask", "AiAssistant")" method="post">
+                @Html.AntiForgeryToken()
+                <label class="visually-hidden" for="ocAiInput">כתבי שאלה לעוזרת הקניות</label>
+                <input id="ocAiInput" type="text" class="form-control" maxlength="500" placeholder="שאלי אותי על עוגה, מחיר או מפרט..." autocomplete="off" />
+                <button type="submit" class="oc-button oc-button-xs" id="ocAiSend">שליחה</button>
+            </form>
+        </section>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

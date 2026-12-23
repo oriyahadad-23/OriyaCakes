@@ -1,0 +1,170 @@
+@* דף הניהול הראשי למנהלת: מדדים, חיפוש וסינון, עדכון מלאי ומחיר מהיר, הסתרה זמנית והסרה לוגית של מוצרים *@
+@model OriyaCakes.ViewModels.AdminProductsIndexViewModel
+@{
+    ViewData["Title"] = "ניהול חנות - מוצרים";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · ADMIN</span>
+            <h1>פאנל ניהול מוצרים</h1>
+        </div>
+        <a class="oc-button" asp-controller="Admin" asp-action="Create">+ הוספת מוצר חדש</a>
+    </section>
+
+    <partial name="_AdminNav" />
+
+    <section class="oc-stats-grid" aria-label="סיכום מצב החנות">
+        <div class="oc-stat-card">
+            <span>מוצרים פעילים</span>
+            <strong>@Model.Stats.ActiveProductsCount</strong>
+        </div>
+        <div class="oc-stat-card">
+            <span>מוסתרים זמנית</span>
+            <strong>@Model.Stats.HiddenProductsCount</strong>
+        </div>
+        <div class="oc-stat-card">
+            <span>אזלו מהמלאי</span>
+            <strong>@Model.Stats.OutOfStockCount</strong>
+        </div>
+        <div class="oc-stat-card">
+            <span>מבצעים פעילים</span>
+            <strong>@Model.Stats.ActiveDiscountsCount</strong>
+        </div>
+        <div class="oc-stat-card">
+            <span>הזמנות ממתינות</span>
+            <strong>@Model.Stats.PendingOrdersCount</strong>
+        </div>
+    </section>
+
+    <form asp-controller="Admin" asp-action="Index" method="get" class="oc-filter-card">
+        <div class="oc-admin-filter-grid">
+            <div class="oc-field">
+                <label class="form-label" for="adminSearch">חיפוש מוצר</label>
+                <input id="adminSearch" type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="שם מוצר, תיאור או קטגוריה..." />
+            </div>
+            <div class="oc-field">
+                <label class="form-label" for="adminCategory">קטגוריה</label>
+                <select id="adminCategory" name="categoryId" class="form-select" asp-items="Model.Categories">
+                    <option value="">כל הקטגוריות</option>
+                </select>
+            </div>
+            <div class="oc-field">
+                <label class="form-label" for="adminVisibility">סטטוס תצוגה</label>
+                <select id="adminVisibility" name="visibilityFilter" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.VisibilityFilter))">כל המוצרים</option>
+                    <option value="visible" selected="@(Model.VisibilityFilter == "visible")">גלויים בלבד</option>
+                    <option value="hidden" selected="@(Model.VisibilityFilter == "hidden")">מוסתרים זמנית</option>
+                    <option value="out_of_stock" selected="@(Model.VisibilityFilter == "out_of_stock")">אזל מהמלאי</option>
+                    <option value="on_sale" selected="@(Model.VisibilityFilter == "on_sale")">במבצע פעיל</option>
+                </select>
+            </div>
+            <div class="oc-admin-filter-btns">
+                <button type="submit" class="oc-button oc-button-sm">סנן</button>
+                <a asp-controller="Admin" asp-action="Index" class="oc-button oc-button-outline oc-button-sm">איפוס</a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="oc-empty">
+            <strong>לא נמצאו מוצרים</strong>
+            <p>אפשר לנקות את הסינון או להוסיף מוצר חדש.</p>
+        </div>
+    }
+    else
+    {
+        <div class="oc-admin-list">
+            @foreach (var p in Model.Products)
+            {
+                <article class="oc-admin-row @(p.IsHidden ? "is-hidden-row" : "")">
+                    <div class="oc-admin-thumb">
+                        @if (p.Image != null)
+                        {
+                            <img src="@Url.Content(p.Image)" alt="@p.Name" />
+                        }
+                        else
+                        {
+                            <span class="oc-category-mark" aria-hidden="true">OC</span>
+                        }
+                    </div>
+
+                    <div class="oc-admin-info">
+                        <div class="oc-tags">
+                            <span class="oc-tag">@p.CategoryName</span>
+                            <span class="oc-tag">@(p.IsDairy ? "חלבי" : "פרווה")</span>
+                            @if (p.IsGlutenFree)
+                            {
+                                <span class="oc-tag oc-tag-gf">ללא גלוטן</span>
+                            }
+                            @if (p.IsHidden)
+                            {
+                                <span class="oc-stock oc-stock-no">מוסתר מהקטלוג</span>
+                            }
+                            @if (p.HasActiveDiscount && p.DiscountPrice.HasValue)
+                            {
+                                <span class="oc-status-pill">מבצע פעיל: @p.DiscountPrice.Value.ToString("N2") ₪</span>
+                            }
+                        </div>
+                        <h2>@p.Name</h2>
+                        @if (p.DiscountPrice.HasValue && p.DiscountStartDate.HasValue && p.DiscountEndDate.HasValue)
+                        {
+                            <p class="oc-helper-note">
+                                מבצע מוגדר: @p.DiscountPrice.Value.ToString("N2") ₪
+                                (@p.DiscountStartDate.Value.ToLocalTime().ToString("dd/MM/yy HH:mm") – @p.DiscountEndDate.Value.ToLocalTime().ToString("dd/MM/yy HH:mm"))
+                            </p>
+                        }
+                    </div>
+
+                    <form asp-controller="Admin" asp-action="UpdateStockAndPrice" method="post" class="oc-quick-edit">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <div>
+                            <label class="form-label small mb-1" for="price-@p.Id">מחיר (₪)</label>
+                            <input id="price-@p.Id" type="number" name="price" step="0.01" min="0.01"
+                                   value="@p.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                   class="form-control oc-quick-input" required />
+                        </div>
+                        <div>
+                            <label class="form-label small mb-1" for="stock-@p.Id">מלאי</label>
+                            <input id="stock-@p.Id" type="number" name="stockQuantity" min="0" value="@p.StockQuantity"
+                                   class="form-control oc-quick-input" required />
+                        </div>
+                        <button type="submit" class="oc-button oc-button-outline oc-button-xs">עדכן מחיר/מלאי</button>
+                    </form>
+
+                    <div class="oc-admin-actions">
+                        <a class="oc-button oc-button-outline oc-button-xs" asp-controller="Admin" asp-action="Edit" asp-route-id="@p.Id">עריכה ומבצע</a>
+                        <form asp-controller="Admin" asp-action="ToggleHidden" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="oc-button oc-button-outline oc-button-xs">
+                                @(p.IsHidden ? "הצג בחנות" : "הסתר זמנית")
+                            </button>
+                        </form>
+                        <form asp-controller="Admin" asp-action="Remove" method="post" class="d-inline"
+                              onsubmit="return confirm('להסיר את המוצר מהחנות? המוצר יוסר מהקטלוג אך כל ההזמנות הקודמות יישמרו.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn-link oc-remove-btn">הסר מוצר</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var cat = '@(Model.CategoryId?.ToString() ?? "")';
+            if (cat) {
+                var el = document.getElementById('adminCategory');
+                if (el) el.value = cat;
+            }
+        })();
+    </script>
+}

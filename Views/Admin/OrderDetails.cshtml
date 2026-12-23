@@ -1,0 +1,94 @@
+@* דף פרטי הזמנה מלאים למנהלת כולל עדכון סטטוס ההזמנה *@
+@model OriyaCakes.ViewModels.OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"ניהול הזמנה #{Model.Id}";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ADMIN · ORDER DETAILS</span>
+            <h1>הזמנה #@Model.Id</h1>
+        </div>
+        <a class="oc-text-link" asp-controller="Admin" asp-action="Orders">חזרה לכל ההזמנות ←</a>
+    </section>
+
+    <partial name="_AdminNav" />
+
+    <div class="oc-checkout-layout">
+        <div class="oc-form-card">
+            <div class="oc-order-card-head">
+                <div>
+                    <span class="oc-product-category">תאריך: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · חשבון: @ViewBag.CustomerEmail</span>
+                    <h2>פריטים בהזמנה</h2>
+                </div>
+                <span class="oc-status-pill">@OriyaCakes.ViewModels.ProductCatalogHelper.GetOrderStatusLabel(Model.Status)</span>
+            </div>
+
+            <div class="oc-checkout-items">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="oc-checkout-item">
+                        <div>
+                            <strong>@item.ProductNameSnapshot</strong>
+                            <div class="oc-helper-note">
+                                כמות: @item.Quantity × @item.FinalUnitPriceSnapshot.ToString("N2") ₪
+                                @if (item.DiscountPerUnitSnapshot > 0)
+                                {
+                                    <span>(מקור: @item.UnitPriceSnapshot.ToString("N2") ₪)</span>
+                                }
+                            </div>
+                        </div>
+                        <strong>@item.LineTotal.ToString("N2") ₪</strong>
+                    </div>
+                }
+            </div>
+
+            <div class="oc-details-block">
+                <h3>פרטי מקבל ומשלוח</h3>
+                <p><strong>שם:</strong> @Model.CustomerName</p>
+                <p><strong>טלפון:</strong> @Model.CustomerPhone</p>
+                <p><strong>כתובת / איסוף:</strong> @Model.ShippingAddress</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <p><strong>הערות:</strong> @Model.Notes</p>
+                }
+            </div>
+        </div>
+
+        <aside class="oc-summary-card">
+            <h2>ניהול סטטוס וסיכום</h2>
+            <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post" class="oc-page-stack">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@Url.Action("OrderDetails", "Admin", new { id = Model.Id })" />
+                <div class="oc-field">
+                    <label class="form-label" for="detailStatus">סטטוס הזמנה</label>
+                    <select id="detailStatus" name="status" class="form-select">
+                        @foreach (OriyaCakes.Models.OrderStatus st in Enum.GetValues(typeof(OriyaCakes.Models.OrderStatus)))
+                        {
+                            <option value="@st" selected="@(Model.Status == st)">@OriyaCakes.ViewModels.ProductCatalogHelper.GetOrderStatusLabel(st)</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="oc-button w-100">עדכון סטטוס</button>
+            </form>
+
+            <div class="oc-summary-row">
+                <span>סכום ביניים</span>
+                <span>@Model.SubtotalAmount.ToString("N2") ₪</span>
+            </div>
+            @if (Model.DiscountAmount > 0)
+            {
+                <div class="oc-summary-row oc-summary-discount">
+                    <span>הנחות</span>
+                    <span>-@Model.DiscountAmount.ToString("N2") ₪</span>
+                </div>
+            }
+            <div class="oc-summary-total">
+                <span>סה"כ שולם</span>
+                <strong>@Model.TotalAmount.ToString("N2") ₪</strong>
+            </div>
+        </aside>
+    </div>
+</div>

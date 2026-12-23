@@ -1,0 +1,62 @@
+@* דף ניהול קטגוריות למנהלת: הוספה, שינוי שם, ומחיקה תוך שמירה על לפחות 4 קטגוריות פעילות *@
+@model OriyaCakes.ViewModels.AdminCategoriesViewModel
+@{
+    ViewData["Title"] = "ניהול קטגוריות";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · CATEGORIES</span>
+            <h1>ניהול קטגוריות</h1>
+        </div>
+    </section>
+
+    <partial name="_AdminNav" />
+
+    <form asp-controller="Admin" asp-action="CreateCategory" method="post" class="oc-form-card">
+        @Html.AntiForgeryToken()
+        <h2>הוספת קטגוריה חדשה</h2>
+        <div asp-validation-summary="ModelOnly" class="oc-alert oc-alert-error" role="alert"></div>
+        <div class="oc-cat-add-row">
+            <div class="oc-field flex-grow-1">
+                <label asp-for="NewCategoryName" class="form-label">שם הקטגוריה</label>
+                <input asp-for="NewCategoryName" class="form-control" placeholder="לדוגמה: עוגות ללא סוכר" />
+                <span asp-validation-for="NewCategoryName" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="oc-button oc-button-sm">הוספת קטגוריה</button>
+        </div>
+    </form>
+
+    <div class="oc-admin-list">
+        @foreach (var cat in Model.Categories)
+        {
+            <article class="oc-admin-cat-row">
+                <div>
+                    <span class="oc-product-category">מזהה #@cat.Id</span>
+                    <h2>@cat.Name</h2>
+                    <p class="oc-helper-note">@cat.ActiveProductCount מוצרים גלויים · @cat.TotalProductCount מוצרים בסה"כ</p>
+                </div>
+
+                <form asp-controller="Admin" asp-action="EditCategory" method="post" class="oc-cat-edit-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@cat.Id" />
+                    <label class="visually-hidden" for="cat-name-@cat.Id">שם חדש לקטגוריה @cat.Name</label>
+                    <input id="cat-name-@cat.Id" type="text" name="name" value="@cat.Name" class="form-control" required minlength="2" maxlength="100" />
+                    <button type="submit" class="oc-button oc-button-outline oc-button-xs">שמור שם</button>
+                </form>
+
+                <form asp-controller="Admin" asp-action="DeleteCategory" method="post"
+                      onsubmit="return confirm('למחוק קטגוריה זו?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@cat.Id" />
+                    <button type="submit" class="btn btn-link oc-remove-btn">מחיקה</button>
+                </form>
+            </article>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

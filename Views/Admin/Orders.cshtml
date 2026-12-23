@@ -1,0 +1,82 @@
+@* דף ניהול ההזמנות למנהלת: סינון לפי סטטוס או לקוח ועדכון סטטוס ל-Pending, Processing, Shipped או Delivered *@
+@model OriyaCakes.ViewModels.AdminOrdersViewModel
+@{
+    ViewData["Title"] = "ניהול הזמנות";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · ORDERS</span>
+            <h1>ניהול הזמנות לקוחות</h1>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.FilteredCustomerEmail))
+        {
+            <span class="oc-tag">מסונן עבור: @Model.FilteredCustomerEmail</span>
+        }
+    </section>
+
+    <partial name="_AdminNav" />
+
+    <form asp-controller="Admin" asp-action="Orders" method="get" class="oc-filter-card">
+        <input type="hidden" name="userId" value="@Model.UserIdFilter" />
+        <div class="oc-cat-add-row">
+            <div class="oc-field">
+                <label class="form-label" for="statusFilter">סינון לפי סטטוס הזמנה</label>
+                <select id="statusFilter" name="status" class="form-select">
+                    <option value="" selected="@(!Model.StatusFilter.HasValue)">כל הסטטוסים</option>
+                    @foreach (OriyaCakes.Models.OrderStatus st in Enum.GetValues(typeof(OriyaCakes.Models.OrderStatus)))
+                    {
+                        <option value="@st" selected="@(Model.StatusFilter == st)">@OriyaCakes.ViewModels.ProductCatalogHelper.GetOrderStatusLabel(st)</option>
+                    }
+                </select>
+            </div>
+            <div class="oc-filter-actions">
+                <button type="submit" class="oc-button oc-button-sm">סנן</button>
+                <a asp-controller="Admin" asp-action="Orders" class="oc-button oc-button-outline oc-button-sm">הצג הכול</a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="oc-empty">
+            <strong>לא נמצאו הזמנות</strong>
+            <p>אין הזמנות התואמות לסינון שנבחר.</p>
+        </div>
+    }
+    else
+    {
+        <div class="oc-admin-list">
+            @foreach (var order in Model.Orders)
+            {
+                <article class="oc-admin-order-row">
+                    <div>
+                        <span class="oc-product-category">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · @order.CustomerEmail</span>
+                        <h2>הזמנה #@order.Id — @order.CustomerName</h2>
+                        <p class="oc-helper-note">
+                            @order.TotalUnits פריטים · @OriyaCakes.ViewModels.ProductCatalogHelper.GetPaymentStatusLabel(order.PaymentStatus) ·
+                            <strong>@order.TotalAmount.ToString("N2") ₪</strong>
+                        </p>
+                    </div>
+
+                    <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post" class="oc-cat-edit-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <label class="visually-hidden" for="status-@order.Id">סטטוס עבור הזמנה #@order.Id</label>
+                        <select id="status-@order.Id" name="status" class="form-select">
+                            @foreach (OriyaCakes.Models.OrderStatus st in Enum.GetValues(typeof(OriyaCakes.Models.OrderStatus)))
+                            {
+                                <option value="@st" selected="@(order.Status == st)">@OriyaCakes.ViewModels.ProductCatalogHelper.GetOrderStatusLabel(st)</option>
+                            }
+                        </select>
+                        <button type="submit" class="oc-button oc-button-outline oc-button-xs">עדכן סטטוס</button>
+                    </form>
+
+                    <a class="oc-button oc-button-sm" asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@order.Id">פרטים ←</a>
+                </article>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,150 @@
+@* דף קטלוג המוצרים המלא כולל חיפוש, סינון לפי קטגוריה/מחיר/זמינות/מבצע/כשרות/ללא גלוטן ומיון לפי מחיר ופופולריות *@
+@model OriyaCakes.ViewModels.ProductCatalogViewModel
+@{
+    ViewData["Title"] = Model.SelectedCategoryName ?? (Model.OnSaleOnly ? "מבצעים" : "קטלוג מוצרים");
+}
+
+<div class="oc-catalog-page">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · CATALOG</span>
+            <h1>@(Model.SelectedCategoryName ?? (Model.OnSaleOnly ? "מבצעים מיוחדים" : "קטלוג הקונדיטוריה"))</h1>
+        </div>
+        <p class="oc-count">מציג @Model.FilteredProductsCount מתוך @Model.TotalVisibleProductsCount מוצרים בחנות</p>
+    </section>
+
+    <div class="oc-category-pills" aria-label="סינון מהיר לפי קטגוריה">
+        <a class="oc-pill @(!Model.CategoryId.HasValue ? "is-active" : "")"
+           asp-controller="Products" asp-action="Index"
+           asp-route-SearchTerm="@Model.SearchTerm"
+           asp-route-MinPrice="@Model.MinPrice"
+           asp-route-MaxPrice="@Model.MaxPrice"
+           asp-route-InStockOnly="@Model.InStockOnly"
+           asp-route-OnSaleOnly="@Model.OnSaleOnly"
+           asp-route-Kashrut="@Model.Kashrut"
+           asp-route-GlutenFreeOnly="@Model.GlutenFreeOnly"
+           asp-route-SortBy="@Model.SortBy">
+            הכל (@Model.TotalVisibleProductsCount)
+        </a>
+        @foreach (var category in Model.Categories)
+        {
+            <a class="oc-pill @(Model.CategoryId == category.Id ? "is-active" : "")"
+               asp-controller="Products" asp-action="Index"
+               asp-route-CategoryId="@category.Id"
+               asp-route-SearchTerm="@Model.SearchTerm"
+               asp-route-MinPrice="@Model.MinPrice"
+               asp-route-MaxPrice="@Model.MaxPrice"
+               asp-route-InStockOnly="@Model.InStockOnly"
+               asp-route-OnSaleOnly="@Model.OnSaleOnly"
+               asp-route-Kashrut="@Model.Kashrut"
+               asp-route-GlutenFreeOnly="@Model.GlutenFreeOnly"
+               asp-route-SortBy="@Model.SortBy">
+                @category.Name (@category.ProductCount)
+            </a>
+        }
+    </div>
+
+    <form asp-controller="Products" asp-action="Index" method="get" class="oc-filter-card" aria-label="חיפוש וסינון מוצרים">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+        <div class="oc-filter-grid">
+            <div class="oc-field">
+                <label asp-for="SearchTerm" class="form-label">חיפוש חופשי</label>
+                <input asp-for="SearchTerm" class="form-control" placeholder="שם מוצר, קטגוריה או מילת מפתח..." />
+                <span asp-validation-for="SearchTerm" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="CategoryId" class="form-label">קטגוריה</label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">כל הקטגוריות</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@category.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="Kashrut" class="form-label">חלבי / פרווה</label>
+                <select asp-for="Kashrut" class="form-select">
+                    <option value="">הכל</option>
+                    <option value="dairy">חלבי</option>
+                    <option value="pareve">פרווה</option>
+                </select>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="MinPrice" class="form-label">מחיר מ־ (₪)</label>
+                <input asp-for="MinPrice" type="number" step="0.01" min="0" class="form-control" placeholder="0" />
+                <span asp-validation-for="MinPrice" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="MaxPrice" class="form-label">עד מחיר (₪)</label>
+                <input asp-for="MaxPrice" type="number" step="0.01" min="0" class="form-control" placeholder="ללא הגבלה" />
+                <span asp-validation-for="MaxPrice" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="SortBy" class="form-label">מיון</label>
+                <select asp-for="SortBy" class="form-select">
+                    <option value="featured">מומלצים וזמינים</option>
+                    <option value="popularity">פופולריות (נמכרים ביותר)</option>
+                    <option value="price_asc">מחיר: מהנמוך לגבוה</option>
+                    <option value="price_desc">מחיר: מהגבוה לנמוך</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="oc-filter-footer">
+            <div class="oc-filter-checks">
+                <label class="oc-check">
+                    <input asp-for="InStockOnly" class="form-check-input" />
+                    <span>זמין במלאי בלבד</span>
+                </label>
+                <label class="oc-check">
+                    <input asp-for="OnSaleOnly" class="form-check-input" />
+                    <span>במבצע בלבד</span>
+                </label>
+                <label class="oc-check">
+                    <input asp-for="GlutenFreeOnly" class="form-check-input" />
+                    <span>ללא גלוטן בלבד</span>
+                </label>
+            </div>
+
+            <div class="oc-filter-actions">
+                <button type="submit" class="oc-button oc-button-sm">סינון</button>
+                <a asp-controller="Products" asp-action="Index" class="oc-button oc-button-outline oc-button-sm">ניקוי סינון</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="oc-empty">
+            <strong>לא ניתן לבצע את הסינון</strong>
+            <p>אנא תקנו את השגיאות המסומנות בטופס הסינון ונסו שוב.</p>
+        </div>
+    }
+    else if (Model.Products.Count == 0)
+    {
+        <div class="oc-empty">
+            <strong>לא נמצאו מוצרים מתאימים</strong>
+            <p>נסו לשנות את מילות החיפוש או לנקות חלק מהמסננים.</p>
+        </div>
+    }
+    else
+    {
+        <div class="oc-product-grid">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

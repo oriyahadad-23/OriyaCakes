@@ -1,0 +1,111 @@
+﻿@model OriyaCakes.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "דף הבית";
+}
+
+<div class="oc-home">
+    <section class="oc-hero" aria-labelledby="hero-title">
+        <div class="oc-hero-copy">
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · BOUTIQUE PATISSERIE</span>
+            <h1 id="hero-title">רגעים יפים.<br />טעמים שנשארים.</h1>
+            <p>עוגות וקינוחים בעבודת יד, לכל חגיגה, לכל אירוע ולרגעים הקטנים שביניהם.</p>
+            <a class="oc-button" href="#collections">גלו את הקולקציות <span aria-hidden="true">←</span></a>
+        </div>
+        @if (Model.HeroImage != null)
+        {
+            <div class="oc-hero-art oc-hero-photo">
+                <img src="@Url.Content(Model.HeroImage)" alt="מתוך קולקציית העוגות שלנו" fetchpriority="high" />
+            </div>
+        }
+        else
+        {
+            <div class="oc-hero-art oc-hero-brand">
+                <div class="oc-brand-medallion"><img src="~/images/logo.png" alt="" /></div>
+                <span lang="en" dir="ltr">MADE WITH LOVE</span>
+            </div>
+        }
+    </section>
+
+    <div class="oc-values" aria-label="על הקונדיטוריה">
+        <span>עבודת יד</span><span>הזמנות בהתאמה אישית</span><span>עוגות וקינוחים לכל אירוע</span>
+    </div>
+
+    <section class="oc-section" id="collections" aria-labelledby="collections-title">
+        <div class="oc-section-head">
+            <div>
+                <span class="oc-eyebrow" lang="en" dir="ltr">THE COLLECTIONS</span>
+                <h2 id="collections-title">הקולקציות שלנו</h2>
+            </div>
+            <p>בחרו את הרגע המתוק שלכם.</p>
+        </div>
+        @if (Model.Categories.Count == 0)
+        {
+            <p class="oc-empty">הקולקציות שלנו יתעדכנו בקרוב.</p>
+        }
+        else
+        {
+            <div class="oc-category-grid">
+                @foreach (var category in Model.Categories)
+                {
+                    <a class="oc-category-card" asp-area="" asp-controller="Home" asp-action="Index"
+                       asp-route-categoryId="@category.Id" asp-fragment="products">
+                        <div class="oc-category-art">
+                            @if (category.Image != null)
+                            {
+                                <img src="@Url.Content(category.Image)" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="oc-category-mark" aria-hidden="true">OC</span>
+                            }
+                        </div>
+                        <div class="oc-category-copy">
+                            <h3>@category.Name</h3>
+                            <span>@category.ProductCount מוצרים <span aria-hidden="true">←</span></span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="oc-section" id="products" aria-labelledby="products-title">
+        <div class="oc-section-head">
+            <div>
+                <span class="oc-eyebrow" lang="en" dir="ltr">FROM OUR KITCHEN</span>
+                <h2 id="products-title">@(Model.SelectedCategoryName ?? (Model.ShowAll ? "כל המוצרים" : "המוצרים שלנו"))</h2>
+            </div>
+            <p class="oc-count">@Model.ProductCount מוצרים בחנות</p>
+        </div>
+        @if (Model.SelectedCategoryId.HasValue)
+        {
+            <a class="oc-text-link" asp-area="" asp-controller="Home" asp-action="Index" asp-route-showAll="true" asp-fragment="products">לכל המוצרים ←</a>
+        }
+        @if (Model.Products.Count == 0)
+        {
+            <div class="oc-empty"><strong>עוד רגע מתוק!</strong><p>עדיין אין מוצרים להצגה כאן.</p></div>
+        }
+        else
+        {
+            <div class="oc-product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+            <div class="oc-center oc-home-actions">
+                @if (!Model.ShowAll && !Model.SelectedCategoryId.HasValue && Model.ProductCount > Model.Products.Count)
+                {
+                    <a class="oc-button oc-button-outline" asp-area="" asp-controller="Home" asp-action="Index" asp-route-showAll="true" asp-fragment="products">לכל המוצרים ←</a>
+                }
+                <a class="oc-button" asp-area="" asp-controller="Products" asp-action="Index">חיפוש וסינון בקטלוג ←</a>
+            </div>
+        }
+    </section>
+
+    <section class="oc-personal" aria-labelledby="personal-title">
+        <span class="oc-eyebrow" lang="en" dir="ltr">A LITTLE MORE PERSONAL</span>
+        <h2 id="personal-title">כי כל חגיגה היא קצת אחרת.</h2>
+        <p>עוגות מעוצבות, תוספות מיוחדות ורעיונות אישיים — כדי להפוך את הרגע לשלכם.</p>
+    </section>
+</div>

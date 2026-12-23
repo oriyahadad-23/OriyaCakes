@@ -1,0 +1,41 @@
+# Visual Studio / .NET / ASP.NET Core
+.vs/
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+
+# User-specific Visual Studio files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Secrets & local overrides (לעולם לא להעלות מפתחות API או סיסמאות)
+secrets.json
+.env
+.env.*
+appsettings.*.local.json
+
+# Build / publish / test outputs
+TestResults/
+*.publishsettings
+*.nupkg
+*.snupkg
+*.dbmdl
+*.jfm
+*.pfx
+
+# OS / editor junk
+Thumbs.db
+Desktop.ini
+.DS_Store

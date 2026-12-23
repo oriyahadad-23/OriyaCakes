@@ -1,0 +1,113 @@
+@* דף התשלום המדומה (Checkout) המציג סיכום מחושב מהשרת, טופס משלוח מאומת, וסימולציית הצלחה/כישלון בטוחה ללא פרטי אשראי אמיתיים *@
+@model OriyaCakes.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "אישור הזמנה ותשלום";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · CHECKOUT</span>
+            <h1>אישור הזמנה ותשלום מדומה</h1>
+        </div>
+        @if (Model.BuyNowProductId.HasValue)
+        {
+            <a class="oc-text-link" asp-controller="Products" asp-action="Details" asp-route-id="@Model.BuyNowProductId.Value">חזרה למוצר ←</a>
+        }
+        else
+        {
+            <a class="oc-text-link" asp-controller="Cart" asp-action="Index">חזרה לסל ←</a>
+        }
+    </section>
+
+    <div class="oc-checkout-layout">
+        <form asp-controller="Orders" asp-action="Checkout" method="post" class="oc-form-card" id="checkoutForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CheckoutToken" />
+            <input type="hidden" asp-for="BuyNowProductId" />
+            <input type="hidden" asp-for="BuyNowQuantity" />
+
+            <h2>פרטי מקבל ההזמנה ומשלוח</h2>
+            <div asp-validation-summary="ModelOnly" class="oc-alert oc-alert-error" role="alert"></div>
+
+            <div class="oc-field">
+                <label asp-for="CustomerName" class="form-label">שם מלא</label>
+                <input asp-for="CustomerName" class="form-control" placeholder="לדוגמה: נועה לוי" />
+                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="CustomerPhone" class="form-label">טלפון ליצירת קשר</label>
+                <input asp-for="CustomerPhone" type="tel" class="form-control" placeholder="0501234567" />
+                <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="ShippingAddress" class="form-label">כתובת למשלוח / ציון איסוף עצמי</label>
+                <input asp-for="ShippingAddress" class="form-control" placeholder="רחוב ומספר, עיר (או: איסוף עצמי מהקונדיטוריה)" />
+                <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-field">
+                <label asp-for="Notes" class="form-label">הערות להזמנה (אופציונלי)</label>
+                <textarea asp-for="Notes" rows="3" class="form-control" placeholder="כיתוב על העוגה, תאריך רצוי או הערה..."></textarea>
+                <span asp-validation-for="Notes" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-sim-box">
+                <h3>סימולציית תשלום מאובטחת (ללא פרטי אשראי)</h3>
+                <p class="oc-helper-note">לצורך ההגנה והבדיקה ניתן לבחור מראש האם התשלום המדומה יאושר או יידחה.</p>
+                <label asp-for="SimulatedPaymentOutcome" class="form-label">תוצאת תשלום מדומה</label>
+                <select asp-for="SimulatedPaymentOutcome" class="form-select">
+                    <option value="approve">אישור תשלום מדומה (הצלחה — יצירת הזמנה והפחתת מלאי)</option>
+                    <option value="decline">דחיית תשלום מדומה (כישלון — ללא יצירת הזמנה וללא הורדת מלאי)</option>
+                </select>
+                <span asp-validation-for="SimulatedPaymentOutcome" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="oc-button w-100" id="confirmPaymentBtn">אישור תשלום מדומה (@Model.TotalAmount.ToString("N2") ₪)</button>
+        </form>
+
+        <aside class="oc-summary-card" aria-label="פירוט פריטים לתשלום">
+            <h2>פירוט ההזמנה</h2>
+            <div class="oc-checkout-items">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="oc-checkout-item">
+                        <div>
+                            <strong>@item.ProductName</strong>
+                            <div class="oc-helper-note">
+                                כמות: @item.Quantity × @item.FinalUnitPrice.ToString("N2") ₪
+                                @if (item.DiscountPerUnit > 0)
+                                {
+                                    <span>(במקום @item.UnitPrice.ToString("N2") ₪)</span>
+                                }
+                            </div>
+                        </div>
+                        <strong>@item.LineTotal.ToString("N2") ₪</strong>
+                    </div>
+                }
+            </div>
+
+            <div class="oc-summary-row">
+                <span>סכום ביניים</span>
+                <span>@Model.SubtotalAmount.ToString("N2") ₪</span>
+            </div>
+            @if (Model.DiscountAmount > 0)
+            {
+                <div class="oc-summary-row oc-summary-discount">
+                    <span>הנחות מבצע</span>
+                    <span>-@Model.DiscountAmount.ToString("N2") ₪</span>
+                </div>
+            }
+            <div class="oc-summary-total">
+                <span>סה"כ סופי לתשלום</span>
+                <strong>@Model.TotalAmount.ToString("N2") ₪</strong>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

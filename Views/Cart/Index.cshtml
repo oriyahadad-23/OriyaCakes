@@ -1,0 +1,130 @@
+@* דף סל הקניות המציג פריטים, מחירי יחידה, הנחות פעילות, שינוי כמויות, הסרה ומעבר לתשלום *@
+@model OriyaCakes.ViewModels.CartViewModel
+@{
+    ViewData["Title"] = "סל הקניות";
+}
+
+<div class="oc-page-stack">
+    <section class="oc-section-head">
+        <div>
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · SHOPPING BAG</span>
+            <h1>סל הקניות שלך</h1>
+        </div>
+        <a class="oc-text-link" asp-controller="Products" asp-action="Index">המשך בקניות ←</a>
+    </section>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="oc-empty">
+            <strong>סל הקניות שלך ריק</strong>
+            <p>גלי את העוגות, המוסים ומארזי הקינוחים שלנו והוסיפי פריטים לסל.</p>
+            <div class="oc-center">
+                <a class="oc-button" asp-controller="Products" asp-action="Index">מעבר לקטלוג ←</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="oc-cart-layout">
+            <div class="oc-cart-list">
+                @foreach (var item in Model.Items)
+                {
+                    <article class="oc-cart-item @(!item.IsAvailable ? "is-unavailable" : "")">
+                        <a class="oc-cart-thumb" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                            @if (item.Image != null)
+                            {
+                                <img src="@Url.Content(item.Image)" alt="@item.ProductName" />
+                            }
+                            else
+                            {
+                                <span class="oc-category-mark" aria-hidden="true">OC</span>
+                            }
+                        </a>
+
+                        <div class="oc-cart-info">
+                            <span class="oc-product-category">@item.CategoryName</span>
+                            <h2>
+                                <a class="oc-product-title-link" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.ProductName</a>
+                            </h2>
+
+                            <div class="oc-price-wrap">
+                                @if (item.HasActiveDiscount)
+                                {
+                                    <del class="oc-price-old">@item.UnitPrice.ToString("N2") ₪</del>
+                                    <strong class="oc-price oc-price-sale">@item.ActiveUnitPrice.ToString("N2") ₪</strong>
+                                    <span class="oc-tag oc-tag-gf">הנחה: @item.DiscountPerUnit.ToString("N2") ₪ ליח'</span>
+                                }
+                                else
+                                {
+                                    <strong class="oc-price">@item.UnitPrice.ToString("N2") ₪</strong>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(item.AvailabilityNotice))
+                            {
+                                <p class="oc-inline-error">@item.AvailabilityNotice</p>
+                            }
+                        </div>
+
+                        <div class="oc-cart-controls">
+                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="oc-qty-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <label class="visually-hidden" for="qty-@item.ProductId">כמות עבור @item.ProductName</label>
+                                <input id="qty-@item.ProductId" type="number" name="quantity" min="1" max="@Math.Max(1, item.StockQuantity)" value="@item.Quantity" class="form-control oc-qty-input" />
+                                <button type="submit" class="oc-button oc-button-outline oc-button-xs">עדכון</button>
+                            </form>
+
+                            <div class="oc-line-total">
+                                <span>סה"כ:</span>
+                                <strong>@item.LineTotal.ToString("N2") ₪</strong>
+                            </div>
+
+                            <form asp-controller="Cart" asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="btn btn-link oc-remove-btn">הסרה</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <aside class="oc-summary-card" aria-label="סיכום הזמנה">
+                <h2>סיכום סל</h2>
+                <div class="oc-summary-row">
+                    <span>כמות פריטים</span>
+                    <span>@Model.TotalQuantity</span>
+                </div>
+                <div class="oc-summary-row">
+                    <span>סכום ביניים</span>
+                    <span>@Model.SubtotalAmount.ToString("N2") ₪</span>
+                </div>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div class="oc-summary-row oc-summary-discount">
+                        <span>חיסכון במבצעים</span>
+                        <span>-@Model.DiscountAmount.ToString("N2") ₪</span>
+                    </div>
+                }
+                <div class="oc-summary-total">
+                    <span>סה"כ לתשלום</span>
+                    <strong>@Model.TotalAmount.ToString("N2") ₪</strong>
+                </div>
+
+                @if (Model.HasUnavailableItems)
+                {
+                    <p class="oc-inline-error">יש לתקן כמויות או להסיר פריטים שאינם זמינים לפני המעבר לתשלום.</p>
+                }
+                else
+                {
+                    <a class="oc-button w-100" asp-controller="Orders" asp-action="Checkout">מעבר לתשלום ←</a>
+                }
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <p class="oc-helper-note">לביצוע תשלום תתבקשי להתחבר או להירשם — הסל שלך יישמר ויועבר אוטומטית.</p>
+                }
+            </aside>
+        </div>
+    }
+</div>
