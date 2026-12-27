@@ -74,19 +74,19 @@ namespace OriyaCakes.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
-            [Display(Name = "Email")]
+            [Required(ErrorMessage = "יש להזין כתובת אימייל.")]
+            [EmailAddress(ErrorMessage = "כתובת האימייל אינה תקינה.")]
+            [Display(Name = "אימייל")]
             public string Email { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [Required(ErrorMessage = "יש להזין סיסמה.")]
+            [StringLength(100, ErrorMessage = "הסיסמה חייבת להכיל בין {2} ל-{1} תווים.", MinimumLength = 6)]
             [DataType(DataType.Password)]
-            [Display(Name = "Password")]
+            [Display(Name = "סיסמה")]
             public string Password { get; set; }
 
             /// <summary>
@@ -94,8 +94,8 @@ namespace OriyaCakes.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Display(Name = "אימות סיסמה")]
+            [Compare("Password", ErrorMessage = "הסיסמה ואימות הסיסמה אינם תואמים.")]
             public string ConfirmPassword { get; set; }
         }
 
@@ -159,12 +159,28 @@ namespace OriyaCakes.Areas.Identity.Pages.Account
                 }
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ModelState.AddModelError(string.Empty, TranslateIdentityError(error));
                 }
             }
 
             // If we got this far, something failed, redisplay form
             return Page();
+        }
+
+        // תרגום הודעות שגיאה נפוצות של Identity לעברית ברורה למשתמש
+        private static string TranslateIdentityError(IdentityError error)
+        {
+            return error.Code switch
+            {
+                "DuplicateUserName" or "DuplicateEmail" => "כתובת האימייל כבר רשומה במערכת.",
+                "InvalidEmail" => "כתובת האימייל אינה תקינה.",
+                "PasswordTooShort" => "הסיסמה חייבת להכיל לפחות 6 תווים.",
+                "PasswordRequiresNonAlphanumeric" => "הסיסמה חייבת להכיל לפחות תו מיוחד אחד (למשל ! @ #).",
+                "PasswordRequiresDigit" => "הסיסמה חייבת להכיל לפחות ספרה אחת (0-9).",
+                "PasswordRequiresLower" => "הסיסמה חייבת להכיל לפחות אות קטנה אחת באנגלית.",
+                "PasswordRequiresUpper" => "הסיסמה חייבת להכיל לפחות אות גדולה אחת באנגלית.",
+                _ => error.Description
+            };
         }
 
         private IdentityUser CreateUser()

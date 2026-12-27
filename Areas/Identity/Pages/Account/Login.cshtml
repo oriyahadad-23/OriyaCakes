@@ -1,0 +1,48 @@
+@page
+@* דף התחברות מינימליסטי בעברית המותאם לעיצוב הבוטיק של OriyaCakes *@
+@model LoginModel
+@{
+    ViewData["Title"] = "התחברות";
+}
+
+<section class="oc-auth-shell" aria-label="התחברות לחשבון">
+    <div class="oc-auth-card">
+        <header class="oc-auth-head">
+            <span class="oc-eyebrow" lang="en" dir="ltr">ORIYA CAKES · SIGN IN</span>
+            <h1>התחברות</h1>
+            <p>שמחים לראותך שוב</p>
+        </header>
+
+        <form id="account" method="post" class="oc-auth-form">
+            <div asp-validation-summary="ModelOnly" class="oc-auth-errors" role="alert"></div>
+
+            <div class="oc-auth-field">
+                <label asp-for="Input.Email">אימייל</label>
+                <input asp-for="Input.Email" class="form-control" dir="ltr" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="oc-auth-field">
+                <label asp-for="Input.Password">סיסמה</label>
+                <input asp-for="Input.Password" class="form-control" dir="ltr" autocomplete="current-password" aria-required="true" placeholder="••••••••" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <label class="oc-auth-check" asp-for="Input.RememberMe">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <span>זכור אותי</span>
+            </label>
+
+            <button id="login-submit" type="submit" class="oc-button oc-auth-submit">התחברות</button>
+        </form>
+
+        <footer class="oc-auth-foot">
+            <span>עדיין אין לך חשבון?</span>
+            <a class="oc-text-link" asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">הרשמה</a>
+        </footer>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
