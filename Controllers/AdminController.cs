@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -156,7 +157,7 @@ namespace OriyaCakes.Controllers
                 DiscountEndDate = ToUtcFromLocal(model.DiscountEndDate)
             };
 
-            if (!TryValidateModel(product))
+            if (!ValidateProductEntity(product))
             {
                 return View("ProductForm", model);
             }
@@ -249,7 +250,7 @@ namespace OriyaCakes.Controllers
             product.DiscountStartDate = ToUtcFromLocal(model.DiscountStartDate);
             product.DiscountEndDate = ToUtcFromLocal(model.DiscountEndDate);
 
-            if (!TryValidateModel(product))
+            if (!ValidateProductEntity(product))
             {
                 return View("ProductForm", model);
             }
@@ -701,6 +702,27 @@ namespace OriyaCakes.Controllers
                     !line.StartsWith(Product.SpecGlutenFreePrefix, StringComparison.OrdinalIgnoreCase));
 
             return (isDairy, isGlutenFree, string.Join(Environment.NewLine, extraLines));
+        }
+
+        // אימות שדות וכללי המבצע של ישות המוצר מבלי לדרוש את אובייקט הניווט Category
+        private bool ValidateProductEntity(Product product)
+        {
+            var results = new List<ValidationResult>();
+            var isValid = Validator.TryValidateObject(
+                product,
+                new ValidationContext(product),
+                results,
+                validateAllProperties: true);
+
+            foreach (var result in results)
+            {
+                if (!string.IsNullOrWhiteSpace(result.ErrorMessage))
+                {
+                    ModelState.AddModelError(string.Empty, result.ErrorMessage);
+                }
+            }
+
+            return isValid && ModelState.IsValid;
         }
 
         private static DateTime? ToUtcFromLocal(DateTime? localDateTime)

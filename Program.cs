@@ -88,8 +88,8 @@ app.UseRouting();
 
 app.UseSession();
 
-app.UseAuthentication();//	����� � �� ������?
-app.UseAuthorization();//	����� � �� ���� ������ �����?
+app.UseAuthentication();//אימות זהות המשתמש
+app.UseAuthorization();//בדיקת הרשאות המשתמש
 
 app.MapControllerRoute(
     name: "default",
@@ -98,7 +98,7 @@ app.MapRazorPages();
 
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider//���� �� �������� ������
+    var roleManager = scope.ServiceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
     string[] roles = { "Administrator", "Customer" };

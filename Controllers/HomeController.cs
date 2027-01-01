@@ -61,9 +61,14 @@ namespace OriyaCakes.Controllers
                 .Select(p => ProductCatalogHelper.ToCardViewModel(p, now, 0, _environment))
                 .ToList();
 
+            string[] categoryImageExtensions = { ".png", ".jpg", ".jpeg", ".webp" };
             foreach (var category in categories)
             {
-                category.Image = ProductCatalogHelper.ResolveExistingImage(_environment, $"category-{category.Id}.jpg")
+                var customImage = categoryImageExtensions
+                    .Select(ext => ProductCatalogHelper.ResolveExistingImage(_environment, $"category-{category.Id}{ext}"))
+                    .FirstOrDefault(path => path != null);
+
+                category.Image = customImage
                     ?? ProductCatalogHelper.ResolveExistingImage(_environment, category.Image);
             }
 
